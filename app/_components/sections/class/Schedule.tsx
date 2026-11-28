@@ -27,7 +27,8 @@ type Lesson = {
 const LESSONS: Lesson[] = [
   { day: "Tue", start: "13:00", end: "14:30", title: "バレエ\n入門", titleEn: "Ballet\nIntroduction", teacher: "門馬和樹", teacherEn: "Kazuki Monma", type: "pink", stretch: true },
   { day: "Tue", start: "14:30", end: "15:05", title: "プレモダン", titleEn: "Pre-Modern", teacher: "門馬和樹", teacherEn: "Kazuki Monma", type: "blue" },
-  { day: "Tue", start: "19:30", end: "21:00", title: "モダンバレエ", titleEn: "Modern Ballet", teacher: "青山佳樹", teacherEn: "Yoshiki Aoyama", type: "blue", stretch: true },
+  // 休講中（再開日未定）。再開するときはコメントを外す
+  // { day: "Tue", start: "19:30", end: "21:00", title: "モダンバレエ", titleEn: "Modern Ballet", teacher: "青山佳樹", teacherEn: "Yoshiki Aoyama", type: "blue", stretch: true },
   { day: "Wed", start: "13:00", end: "14:30", title: "バレエ\n入門基礎", titleEn: "Ballet Intro\n& Basics", teacher: "門馬和樹", teacherEn: "Kazuki Monma", type: "pink" },
   { day: "Wed", start: "15:00", end: "16:30", title: "モダンバレエ", titleEn: "Modern Ballet", teacher: "門馬和樹", teacherEn: "Kazuki Monma", type: "blue", stretch: true },
   { day: "Wed", start: "19:15", end: "20:45", title: "バレエ\n入門基礎合同", titleEn: "Ballet Intro\n& Basics\n(combined)", teacher: "青山佳樹", teacherEn: "Yoshiki Aoyama", type: "pink" },
@@ -62,11 +63,6 @@ const blockStyle = (start: string, end: string, topOffsetPct = 0) => {
 
 export default function Schedule({ lang = "ja" }: { lang?: Lang }) {
   const t = makeT(lang);
-  const today = new Date();
-  const isJuly2026 = today.getFullYear() === 2026 && today.getMonth() === 6;
-  const visibleLessons = isJuly2026
-    ? LESSONS.filter((l) => !(l.day === "Tue" && l.start === "19:30"))
-    : LESSONS;
 
   const renderBoard = (days: readonly (typeof DAYS)[number][]) => (
     <div className={styles.scheduleBoard}>
@@ -95,7 +91,7 @@ export default function Schedule({ lang = "ja" }: { lang?: Lang }) {
                 日</>, "Closed")}
               </p>
             )}
-            {visibleLessons.filter((lesson) => lesson.day === day).map((lesson) => (
+            {LESSONS.filter((lesson) => lesson.day === day).map((lesson) => (
               <article
                 key={`${lesson.day}-${lesson.start}-${lesson.title}`}
                 className={`${styles.lessonBlock} ${styles[lesson.type]}`}

@@ -31,7 +31,8 @@ const TRIAL_SLOTS: Record<string, Record<number, string[]>> = {
     0: ["12:30 - 14:00"],
   },
   モダンバレエ: {
-    2: ["19:30 - 21:00"],
+    // 休講中（再開日未定）。再開するときはコメントを外す
+    // 2: ["19:30 - 21:00"],
     3: ["15:00 - 16:30"],
     4: ["15:30 - 17:00", "19:30 - 21:00"],
     6: ["14:30 - 16:00"],
@@ -47,7 +48,8 @@ const VISIT_SLOTS: Record<number, string[]> = {
   2: [ // 火
     "13:00 - 14:30　バレエ入門（門馬和樹）",
     "14:30 - 15:05　プレモダン（門馬和樹）",
-    "19:30 - 21:00　モダンバレエ（青山佳樹）",
+    // 休講中（再開日未定）。再開するときはコメントを外す
+    // "19:30 - 21:00　モダンバレエ（青山佳樹）",
   ],
   3: [ // 水
     "13:00 - 14:30　バレエ入門基礎（門馬和樹）",
@@ -103,19 +105,12 @@ function buildDateGroups(formType: "trial" | "visit", genre: string): DateGroup[
     const d = new Date(base);
     d.setDate(base.getDate() + i);
     const day = d.getDay();
-    const isJuly2026 = d.getFullYear() === 2026 && d.getMonth() === 6;
 
     let items: string[] = [];
     if (formType === "visit") {
       items = VISIT_SLOTS[day] ?? [];
-      if (isJuly2026 && day === 2) {
-        items = items.filter((s) => !s.startsWith("19:30"));
-      }
     } else if (genre) {
       items = TRIAL_SLOTS[genre]?.[day] ?? [];
-      if (isJuly2026 && genre === "モダンバレエ" && day === 2) {
-        items = items.filter((s) => s !== "19:30 - 21:00");
-      }
     }
 
     if (items.length > 0) {
