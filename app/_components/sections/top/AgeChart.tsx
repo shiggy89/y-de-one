@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import HeroCtaButton from "../common/HeroCtaButton";
 import styles from "./AgeChart.module.css";
 import { makeT, type Lang } from "@/lib/i18n";
 
@@ -84,7 +83,6 @@ export default function AgeChart({ lang = "ja", className }: { lang?: Lang; clas
               ))}
             </ul>
             <p className={styles.note}>{t("2026年12月現在", "As of December 2026")}</p>
-            <HeroCtaButton className={styles.cta} showLineText={false} lang={lang} />
           </div>
         </div>,
         document.body,

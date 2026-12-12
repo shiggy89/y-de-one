@@ -63,7 +63,7 @@
 }
 
 .title {
-  font-size: 1rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: #0090e8;
   text-align: center;
@@ -71,7 +71,7 @@
 
 .headline {
   margin-bottom: 24px;
-  font-size: 1.4rem;
+  font-size: 1.9rem;
   font-weight: 700;
   text-align: center;
 }
@@ -133,11 +133,6 @@
   text-align: right;
 }
 
-.cta {
-  margin-top: 16px;
-  margin-bottom: 0;
-}
-
 @media (max-width: 576px) {
   .mobileOnlyBreak {
     display: block;
@@ -152,8 +147,12 @@
     padding: 40px 16px 16px;
   }
 
+  .title {
+    font-size: 1.15rem;
+  }
+
   .headline {
-    font-size: 1.2rem;
+    font-size: 1.6rem;
   }
 
   .row {
