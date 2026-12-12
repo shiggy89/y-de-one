@@ -1,4 +1,5 @@
 import Hero from "../_components/sections/top/Hero";
+import AgeChart from "../_components/sections/top/AgeChart";
 import Features from "../_components/sections/top/Features";
 import ModernBalletFloat from "../_components/sections/top/ModernBalletFloat";
 import Compare from "../_components/sections/top/Compare";
@@ -13,6 +14,7 @@ export default function Page() {
     <>
       <main className={styles.topPageMain}>
         <Hero />
+        <AgeChart />
         <Features />
         <Compare />
         <Flow />

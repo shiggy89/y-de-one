@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Hero from "../../_components/sections/top/Hero";
+import AgeChart from "../../_components/sections/top/AgeChart";
 import Features from "../../_components/sections/top/Features";
 import ModernBalletFloat from "../../_components/sections/top/ModernBalletFloat";
 import Compare from "../../_components/sections/top/Compare";
@@ -20,6 +21,7 @@ export default function EnglishTopPage() {
     <>
       <main className={styles.topPageMain}>
         <Hero lang="en" />
+        <AgeChart lang="en" />
         <Features lang="en" />
         <Compare lang="en" />
         <Flow lang="en" />
