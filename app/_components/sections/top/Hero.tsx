@@ -3,6 +3,7 @@
 // import Link from "next/link";
 import Image from "next/image"; 
 import HeroCtaButton from "../common/HeroCtaButton";
+import AgeChart from "./AgeChart";
 import styles from "./Hero.module.css";
 import { localePath, makeT, type Lang } from "@/lib/i18n";
 
@@ -54,6 +55,7 @@ export default function Hero({ lang = "ja" }: { lang?: Lang }) {
             <span>8割</span>の生徒が初心者から</>, <>Students from their teens to their 80s.<br />
             <span>80%</span> started as beginners</>)}
           </p>
+          <AgeChart lang={lang} />
           <Image
             className={styles.familyIcon}
             src="/images/home/family-icon.png"
