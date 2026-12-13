@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/adminAuth";
 
@@ -23,5 +24,8 @@ export async function PUT(req: Request) {
     .from("lesson_info")
     .upsert({ section, content: content ?? "", updated_at: new Date().toISOString() }, { onConflict: "section" });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // 公開ページはキャッシュしているので、保存したらすぐ作り直す
+  revalidatePath("/lesson-info");
+  revalidatePath("/en/lesson-info");
   return NextResponse.json({ ok: true });
 }

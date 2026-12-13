@@ -3,7 +3,8 @@ import { supabaseAdmin } from "../../../lib/supabase";
 import Heading2 from "../../_components/sections/common/Heading2";
 import styles from "./lesson-info.module.css";
 
-export const dynamic = "force-dynamic";
+// 管理画面で保存したときに revalidatePath で作り直す。念のため1時間ごとにも更新する
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "レッスン変更・休講のお知らせ | 大人バレエ教室 Y-de-ONE",

@@ -237,7 +237,8 @@ export default function Header({ lang = "ja" }: { lang?: Lang }) {
                 <li key={item.label} className={`${isCta ? styles.ctaItem : ""} ${isLessonInfo ? styles.lessonInfoNavItem : ""} ${isMobileOnly ? styles.mobileOnlyItem : ""}`}>
                   <Link
                     href={localePath(lang, item.href)}
-                                        className={isNews ? styles.newsNavLink : ""}
+                    className={isNews ? styles.newsNavLink : ""}
+                    onClick={handleClose}
                   >
                     {isLessonInfo && lang === "ja" ? <>祝日・変更・不定期レッスンと<br />休講のお知らせ</> : item.label}
                     {isNews && showBadge && <span className={styles.navBadge} />}
