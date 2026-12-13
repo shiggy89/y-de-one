@@ -5,7 +5,8 @@ import Heading2 from "../../_components/sections/common/Heading2";
 import { NewsReadTracker } from "../../_components/NewsReadTracker";
 import styles from "./news.module.css";
 
-export const dynamic = "force-dynamic";
+// 管理画面で保存したときに作り直す。念のため1時間ごとにも更新する
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "お知らせ | 大人バレエ教室 Y-de-ONE",

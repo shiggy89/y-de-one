@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/adminAuth";
+import { revalidateBlog } from "@/lib/revalidateContent";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
   if (!name || !slug) return NextResponse.json({ error: "name・slugは必須です" }, { status: 400 });
   const { error } = await supabaseAdmin.from("categories").insert({ name, slug });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateBlog();
   return NextResponse.json({ ok: true });
 }
 
@@ -25,5 +27,6 @@ export async function DELETE(req: Request) {
   const { id } = await req.json();
   const { error } = await supabaseAdmin.from("categories").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateBlog();
   return NextResponse.json({ ok: true });
 }

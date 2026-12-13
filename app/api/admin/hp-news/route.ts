@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/adminAuth";
+import { revalidateNews } from "@/lib/revalidateContent";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
     .from("hp_news")
     .insert({ title, content: content ?? "", category: category ?? null, published_at: new Date().toISOString() });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateNews();
   return NextResponse.json({ ok: true });
 }
 
@@ -30,5 +32,6 @@ export async function DELETE(req: Request) {
   const { id } = await req.json();
   const { error } = await supabaseAdmin.from("hp_news").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateNews();
   return NextResponse.json({ ok: true });
 }

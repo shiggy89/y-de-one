@@ -5,7 +5,13 @@ import { supabaseAdmin } from "../../../../lib/supabase";
 import Heading2 from "../../../_components/sections/common/Heading2";
 import styles from "../news.module.css";
 
-export const dynamic = "force-dynamic";
+// 管理画面で保存したときに作り直す。念のため1時間ごとにも更新する
+export const revalidate = 3600;
+
+// 初回アクセス時に作ってキャッシュする（ビルド時には作らない）
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;

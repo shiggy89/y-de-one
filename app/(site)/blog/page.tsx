@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { unstable_cache } from "next/cache";
 import { supabaseAdmin } from "../../../lib/supabase";
+import { BLOG_CACHE_TAG } from "../../../lib/revalidateContent";
 import Heading2 from "../../_components/sections/common/Heading2";
 import styles from "./blog.module.css";
 
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "ブログ | 大人バレエ教室 Y-de-ONE",
@@ -102,6 +103,67 @@ function buildHref(params: HrefParams): string {
   return qs ? `/blog?${qs}` : "/blog";
 }
 
+// 一覧のデータは管理画面で記事を保存したときに作り直す（revalidateTag）。念のため1時間ごとにも更新する
+const getBlogListData = unstable_cache(
+  async (
+    categorySlug: string | null,
+    selectedType: "seo" | "diary" | null,
+    q: string | null,
+    selectedMonth: string | null,
+    currentPage: number,
+  ) => {
+    const { data: categories, error: categoriesError } = await supabaseAdmin
+      .from("categories")
+      .select("id, name, slug")
+      .order("name");
+    if (categoriesError) throw categoriesError;
+
+    const selectedCategory = categories?.find((c) => c.slug === categorySlug) ?? null;
+
+    const { data: allDates, error: datesError } = await supabaseAdmin
+      .from("posts")
+      .select("published_at")
+      .eq("status", "published")
+      .not("published_at", "is", null);
+    if (datesError) throw datesError;
+
+    const archiveMap = new Map<string, number>();
+    for (const row of allDates ?? []) {
+      const key = jstYearMonth(row.published_at as string);
+      archiveMap.set(key, (archiveMap.get(key) ?? 0) + 1);
+    }
+    const archive = Array.from(archiveMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+    let query = supabaseAdmin
+      .from("posts")
+      .select("id, title, slug, thumbnail_url, content, published_at, type, category_id, meta_description", {
+        count: "exact",
+      })
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    if (selectedCategory) query = query.eq("category_id", selectedCategory.id);
+    if (selectedType) query = query.eq("type", selectedType);
+    if (selectedMonth) {
+      const { start, end } = monthRangeUtc(selectedMonth);
+      query = query.gte("published_at", start).lt("published_at", end);
+    }
+    if (q) {
+      const esc = escapeOrValue(q);
+      query = query.or(`title.ilike.%${esc}%,content.ilike.%${esc}%`);
+    }
+
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const { data, count, error } = await query.range(from, from + PAGE_SIZE - 1);
+    // 失敗した結果はキャッシュしない
+    if (error) throw error;
+
+    return { categories, archive, data, count };
+  },
+  ["blog-list"],
+  { tags: [BLOG_CACHE_TAG], revalidate: 3600 },
+);
+
 export default async function BlogPage({
   searchParams,
 }: {
@@ -114,47 +176,14 @@ export default async function BlogPage({
   const selectedMonth = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : null;
   const currentPage = Math.max(1, Number(sp.page) || 1);
 
-  const { data: categories } = await supabaseAdmin
-    .from("categories")
-    .select("id, name, slug")
-    .order("name");
-
+  const { categories, archive, data, count } = await getBlogListData(
+    selectedSlug,
+    selectedType,
+    q,
+    selectedMonth,
+    currentPage,
+  ).catch(() => ({ categories: null, archive: [] as [string, number][], data: null, count: null }));
   const selectedCategory = categories?.find((c) => c.slug === selectedSlug) ?? null;
-
-  const { data: allDates } = await supabaseAdmin
-    .from("posts")
-    .select("published_at")
-    .eq("status", "published")
-    .not("published_at", "is", null);
-
-  const archiveMap = new Map<string, number>();
-  for (const row of allDates ?? []) {
-    const key = jstYearMonth(row.published_at as string);
-    archiveMap.set(key, (archiveMap.get(key) ?? 0) + 1);
-  }
-  const archive = Array.from(archiveMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-
-  let query = supabaseAdmin
-    .from("posts")
-    .select("id, title, slug, thumbnail_url, content, published_at, type, category_id, meta_description", {
-      count: "exact",
-    })
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
-
-  if (selectedCategory) query = query.eq("category_id", selectedCategory.id);
-  if (selectedType) query = query.eq("type", selectedType);
-  if (selectedMonth) {
-    const { start, end } = monthRangeUtc(selectedMonth);
-    query = query.gte("published_at", start).lt("published_at", end);
-  }
-  if (q) {
-    const esc = escapeOrValue(q);
-    query = query.or(`title.ilike.%${esc}%,content.ilike.%${esc}%`);
-  }
-
-  const from = (currentPage - 1) * PAGE_SIZE;
-  const { data, count } = await query.range(from, from + PAGE_SIZE - 1);
 
   const items = (data ?? []) as Post[];
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
