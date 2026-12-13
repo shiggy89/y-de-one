@@ -103,6 +103,11 @@ export default function Header({ lang = "ja" }: { lang?: Lang }) {
     setOpenSubDropdowns(new Set());
   };
 
+  // 今いるページ（同じページ内の #リンクを含む）をタップしたときはページが切り替わらないので、すぐ閉じる
+  const handleNavLinkClick = (href: string) => {
+    if (href.split(/[?#]/)[0] === pathname) handleClose();
+  };
+
   const handleDropdownToggle = (label: string) => {
     setOpenDropdowns((prev) => {
       const next = new Set(prev);
@@ -238,6 +243,7 @@ export default function Header({ lang = "ja" }: { lang?: Lang }) {
                   <Link
                     href={localePath(lang, item.href)}
                     className={isNews ? styles.newsNavLink : ""}
+                    onClick={() => handleNavLinkClick(localePath(lang, item.href))}
                   >
                     {isLessonInfo && lang === "ja" ? <>祝日・変更・不定期レッスンと<br />休講のお知らせ</> : item.label}
                     {isNews && showBadge && <span className={styles.navBadge} />}
