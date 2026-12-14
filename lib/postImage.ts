@@ -7,7 +7,8 @@ const RENDER_PATH = "/storage/v1/render/image/public/";
 export function resizedImageUrl(url: string, width: number, quality = 75): string {
   if (!url.includes(OBJECT_PATH)) return url;
   const [base] = url.split("?");
-  return `${base.replace(OBJECT_PATH, RENDER_PATH)}?width=${width}&quality=${quality}`;
+  // resize=contain を付けないと高さが元画像のまま残り、中央が切り抜かれて拡大表示になる
+  return `${base.replace(OBJECT_PATH, RENDER_PATH)}?width=${width}&resize=contain&quality=${quality}`;
 }
 
 // 記事本文の <img> を縮小版に差し替え、ファーストビュー以外は遅延読み込みにする。
