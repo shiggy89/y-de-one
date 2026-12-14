@@ -6,7 +6,7 @@ import { supabaseAdmin } from "../../../lib/supabase";
 import { BLOG_CACHE_TAG } from "../../../lib/revalidateContent";
 import Heading2 from "../../_components/sections/common/Heading2";
 import styles from "./blog.module.css";
-import { resizedImageUrl } from "../../../lib/postImage";
+import { NO_IMAGE_SRC, resizedImageUrl } from "../../../lib/postImage";
 
 
 export const metadata: Metadata = {
@@ -298,9 +298,7 @@ export default async function BlogPage({
                         priority
                       />
                     ) : (
-                      <div className={styles.thumbPlaceholder}>
-                        <i className="fa-solid fa-image"></i>
-                      </div>
+                      <Image src={NO_IMAGE_SRC} alt="" width={640} height={360} className={styles.thumbImg} />
                     );
                   })()}
                 </div>
@@ -332,9 +330,7 @@ export default async function BlogPage({
                               className={styles.thumbImg}
                             />
                           ) : (
-                            <div className={styles.thumbPlaceholder}>
-                              <i className="fa-solid fa-image"></i>
-                            </div>
+                            <Image src={NO_IMAGE_SRC} alt="" width={640} height={360} className={styles.thumbImg} />
                           );
                         })()}
                         {categoryNameOf(item.category_id) && (
