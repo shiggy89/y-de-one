@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { supabaseAdmin } from "../../../../lib/supabase";
 import Heading2 from "../../../_components/sections/common/Heading2";
+import { cache } from "react";
 import styles from "../blog.module.css";
+import { optimizeContentImages, resizedImageUrl } from "../../../../lib/postImage";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +34,17 @@ function extractFirstImage(html: string | null): string | null {
   return match ? match[1] : null;
 }
 
+// generateMetadata と本体で同じ記事を2回取りに行かないよう、1リクエスト内でキャッシュする
+const getPost = cache(async (slug: string) => {
+  const numId = Number(slug);
+  const query = supabaseAdmin.from("posts").select("*").eq("status", "published");
+  const { data } = await (numId ? query.eq("id", numId) : query.eq("slug", slug)).single();
+  return data;
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const numId = Number(slug);
-  const query = supabaseAdmin.from("posts").select("title, meta_description").eq("status", "published");
-  const { data } = await (numId ? query.eq("id", numId) : query.eq("slug", slug)).single();
+  const data = await getPost(slug);
   return {
     title: `${data?.title ?? "ブログ"} | 大人バレエ教室 Y-de-ONE`,
     description: data?.meta_description ?? "大人バレエ教室 Y-de-ONE（ワイデワン）のブログ記事です。",
@@ -45,13 +53,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const numId = Number(slug);
-  const query = supabaseAdmin.from("posts").select("*").eq("status", "published");
-  const { data } = await (numId ? query.eq("id", numId) : query.eq("slug", slug)).single();
+  const data = await getPost(slug);
   if (!data) notFound();
 
   const headings = extractHeadings(data.content ?? "");
-  const contentWithIds = injectHeadingIds(data.content ?? "");
+  const contentWithIds = optimizeContentImages(injectHeadingIds(data.content ?? ""));
 
   const relatedCols = "id, title, slug, thumbnail_url, content, published_at, category_id";
   let related: { id: number; title: string; slug: string | null; thumbnail_url: string | null; content: string | null; published_at: string | null; category_id: number | null }[] = [];
@@ -99,11 +105,12 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           {data.thumbnail_url && (
             <div className={styles.articleEyecatch}>
               <Image
-                src={data.thumbnail_url}
+                src={resizedImageUrl(data.thumbnail_url, 1600)}
                 alt={data.title}
                 width={800}
                 height={600}
                 className={styles.eyecatchImg}
+                priority
               />
             </div>
           )}
@@ -137,7 +144,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                         const src = item.thumbnail_url || extractFirstImage(item.content);
                         return src ? (
                           <Image
-                            src={src}
+                            src={resizedImageUrl(src, 800)}
                             alt={item.title}
                             width={400}
                             height={300}

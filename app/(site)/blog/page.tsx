@@ -4,6 +4,7 @@ import Image from "next/image";
 import { supabaseAdmin } from "../../../lib/supabase";
 import Heading2 from "../../_components/sections/common/Heading2";
 import styles from "./blog.module.css";
+import { resizedImageUrl } from "../../../lib/postImage";
 
 export const dynamic = "force-dynamic";
 
@@ -114,18 +115,42 @@ export default async function BlogPage({
   const selectedMonth = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : null;
   const currentPage = Math.max(1, Number(sp.page) || 1);
 
-  const { data: categories } = await supabaseAdmin
-    .from("categories")
-    .select("id, name, slug")
-    .order("name");
+  const buildPostsQuery = (categoryId: number | null) => {
+    let query = supabaseAdmin
+      .from("posts")
+      .select("id, title, slug, thumbnail_url, content, published_at, type, category_id, meta_description", {
+        count: "exact",
+      })
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    if (categoryId) query = query.eq("category_id", categoryId);
+    if (selectedType) query = query.eq("type", selectedType);
+    if (selectedMonth) {
+      const { start, end } = monthRangeUtc(selectedMonth);
+      query = query.gte("published_at", start).lt("published_at", end);
+    }
+    if (q) {
+      const esc = escapeOrValue(q);
+      query = query.or(`title.ilike.%${esc}%,content.ilike.%${esc}%`);
+    }
+    const from = (currentPage - 1) * PAGE_SIZE;
+    return query.range(from, from + PAGE_SIZE - 1);
+  };
+
+  // カテゴリ・アーカイブ・記事一覧は並列で取得する（カテゴリ指定時のみ記事一覧はカテゴリ取得後）
+  const categoriesPromise = supabaseAdmin.from("categories").select("id, name, slug").order("name");
+  const [{ data: categories }, { data: allDates }, postsResult] = await Promise.all([
+    categoriesPromise,
+    supabaseAdmin
+      .from("posts")
+      .select("published_at")
+      .eq("status", "published")
+      .not("published_at", "is", null),
+    selectedSlug ? null : buildPostsQuery(null),
+  ]);
 
   const selectedCategory = categories?.find((c) => c.slug === selectedSlug) ?? null;
-
-  const { data: allDates } = await supabaseAdmin
-    .from("posts")
-    .select("published_at")
-    .eq("status", "published")
-    .not("published_at", "is", null);
 
   const archiveMap = new Map<string, number>();
   for (const row of allDates ?? []) {
@@ -134,27 +159,7 @@ export default async function BlogPage({
   }
   const archive = Array.from(archiveMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
 
-  let query = supabaseAdmin
-    .from("posts")
-    .select("id, title, slug, thumbnail_url, content, published_at, type, category_id, meta_description", {
-      count: "exact",
-    })
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
-
-  if (selectedCategory) query = query.eq("category_id", selectedCategory.id);
-  if (selectedType) query = query.eq("type", selectedType);
-  if (selectedMonth) {
-    const { start, end } = monthRangeUtc(selectedMonth);
-    query = query.gte("published_at", start).lt("published_at", end);
-  }
-  if (q) {
-    const esc = escapeOrValue(q);
-    query = query.or(`title.ilike.%${esc}%,content.ilike.%${esc}%`);
-  }
-
-  const from = (currentPage - 1) * PAGE_SIZE;
-  const { data, count } = await query.range(from, from + PAGE_SIZE - 1);
+  const { data, count } = postsResult ?? (await buildPostsQuery(selectedCategory?.id ?? null));
 
   const items = (data ?? []) as Post[];
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
@@ -260,7 +265,7 @@ export default async function BlogPage({
                     const src = featured.thumbnail_url || extractFirstImage(featured.content);
                     return src ? (
                       <Image
-                        src={src}
+                        src={resizedImageUrl(src, 1280)}
                         alt={featured.title}
                         width={640}
                         height={360}
@@ -295,7 +300,7 @@ export default async function BlogPage({
                           const src = item.thumbnail_url || extractFirstImage(item.content);
                           return src ? (
                             <Image
-                              src={src}
+                              src={resizedImageUrl(src, 800)}
                               alt={item.title}
                               width={400}
                               height={300}
