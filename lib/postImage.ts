@@ -1,6 +1,9 @@
 // Supabase Storage の画像を、表示サイズに縮小した URL に変換する。
 // 元画像は数 MB あるため、そのまま配信すると一覧ページが非常に重くなる。
 // /object/public/ を /render/image/public/ に置き換えると Supabase 側でリサイズ・WebP 変換される。
+// アイキャッチも本文の画像もない記事のサムネに使う代替画像
+export const NO_IMAGE_SRC = "/images/blog/no-image.png";
+
 const OBJECT_PATH = "/storage/v1/object/public/";
 const RENDER_PATH = "/storage/v1/render/image/public/";
 

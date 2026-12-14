@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "../../../../lib/supabase";
 import Heading2 from "../../../_components/sections/common/Heading2";
 import styles from "../blog.module.css";
-import { optimizeContentImages, resizedImageUrl } from "../../../../lib/postImage";
+import { NO_IMAGE_SRC, optimizeContentImages, resizedImageUrl } from "../../../../lib/postImage";
 
 // 管理画面で保存したときに作り直す。念のため1時間ごとにも更新する
 export const revalidate = 3600;
@@ -152,9 +152,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                             className={styles.thumbImg}
                           />
                         ) : (
-                          <div className={styles.thumbPlaceholder}>
-                            <i className="fa-solid fa-image"></i>
-                          </div>
+                          <Image src={NO_IMAGE_SRC} alt="" width={640} height={360} className={styles.thumbImg} />
                         );
                       })()}
                     </div>
