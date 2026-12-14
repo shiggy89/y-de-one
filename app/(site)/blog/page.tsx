@@ -6,6 +6,7 @@ import { supabaseAdmin } from "../../../lib/supabase";
 import { BLOG_CACHE_TAG } from "../../../lib/revalidateContent";
 import Heading2 from "../../_components/sections/common/Heading2";
 import styles from "./blog.module.css";
+import { resizedImageUrl } from "../../../lib/postImage";
 
 
 export const metadata: Metadata = {
@@ -289,7 +290,7 @@ export default async function BlogPage({
                     const src = featured.thumbnail_url || extractFirstImage(featured.content);
                     return src ? (
                       <Image
-                        src={src}
+                        src={resizedImageUrl(src, 1280)}
                         alt={featured.title}
                         width={640}
                         height={360}
@@ -324,7 +325,7 @@ export default async function BlogPage({
                           const src = item.thumbnail_url || extractFirstImage(item.content);
                           return src ? (
                             <Image
-                              src={src}
+                              src={resizedImageUrl(src, 800)}
                               alt={item.title}
                               width={400}
                               height={300}
